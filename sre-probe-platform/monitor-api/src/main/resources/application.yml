@@ -4,9 +4,40 @@ server:
 spring:
   application:
     name: monitor-api
+  datasource:
+    url: jdbc:mysql://localhost:3306/monitor_api?useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ""
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
 
 management:
   endpoints:
     web:
       exposure:
         include: health
+
+# Default auth configuration — override via environment or Kubernetes Secret in deployment.
+# These are placeholder values; real secrets must never be committed to the repository.
+auth:
+  admin:
+    username: admin
+    # BCrypt hash of the admin password. Generate with: BCryptPasswordEncoder.encode("your-password")
+    password-hash: ""
+  jwt:
+    # HMAC-SHA256 secret key (at least 256 bits / 32 characters). Override in production.
+    secret: ""
+    expiration-minutes: 30
+
+# Probe target security configuration
+target:
+  security:
+    max-redirects: 5
+    allowed-domains: []
+
