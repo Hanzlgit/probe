@@ -11,48 +11,54 @@
         </div>
       </el-header>
 
-      <el-main>
-        <el-card>
-          <template #header>
-            <span>控制台</span>
-          </template>
-          <div v-if="loading" class="status-loading">
-            <el-icon class="is-loading"><Loading /></el-icon>
-            <span>正在加载...</span>
-          </div>
-          <div v-else-if="error" class="status-error">
-            <el-tag type="danger">加载失败</el-tag>
-            <p>{{ error }}</p>
-          </div>
-          <div v-else>
-            <p>欢迎回来，<strong>{{ username }}</strong></p>
-            <p>您已成功登录平台。探测目标管理功能即将上线。</p>
-          </div>
-        </el-card>
-      </el-main>
+      <el-container>
+        <!-- Sidebar -->
+        <el-aside width="200px" class="sidebar">
+          <el-menu
+            :default-active="activeMenu"
+            router
+            background-color="#304156"
+            text-color="#bfcbd9"
+            active-text-color="#409eff"
+          >
+            <el-menu-item index="/">
+              <el-icon><HomeFilled /></el-icon>
+              <span>控制台</span>
+            </el-menu-item>
+            <el-menu-item index="/targets">
+              <el-icon><Aim /></el-icon>
+              <span>探测目标</span>
+            </el-menu-item>
+          </el-menu>
+        </el-aside>
+
+        <el-main>
+          <router-view />
+        </el-main>
+      </el-container>
     </el-container>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { Loading } from '@element-plus/icons-vue'
+import { ref, onMounted, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { HomeFilled, Aim } from '@element-plus/icons-vue'
 import { api } from '../utils/api'
 
 const router = useRouter()
+const route = useRoute()
 const username = ref('')
-const loading = ref(true)
-const error = ref(null)
+
+const activeMenu = computed(() => route.path)
 
 onMounted(async () => {
   try {
     const data = await api.me()
     username.value = data.username
   } catch (e) {
-    error.value = e.message
-  } finally {
-    loading.value = false
+    // Token expired or invalid — redirect to login
+    router.push('/login')
   }
 })
 
@@ -92,11 +98,17 @@ function handleLogout() {
   font-size: 14px;
 }
 
-.status-loading, .status-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 24px 0;
+.sidebar {
+  background: #304156;
+  min-height: calc(100vh - 60px);
+}
+
+.el-menu {
+  border-right: none;
+}
+
+.el-main {
+  background: #f5f7fa;
+  padding: 24px;
 }
 </style>

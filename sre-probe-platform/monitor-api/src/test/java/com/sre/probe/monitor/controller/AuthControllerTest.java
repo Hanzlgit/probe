@@ -61,6 +61,11 @@ class AuthControllerTest {
         registry.add("auth.admin.password-hash", () -> PASSWORD_HASH);
         registry.add("auth.jwt.secret", () -> TEST_SECRET);
         registry.add("auth.jwt.expiration-minutes", () -> "30");
+        registry.add("spring.datasource.url",
+                () -> "jdbc:h2:mem:monitor_api;MODE=MySQL;DATABASE_TO_LOWER=TRUE");
+        registry.add("spring.datasource.driver-class-name", () -> "org.h2.Driver");
+        registry.add("spring.datasource.username", () -> "sa");
+        registry.add("spring.datasource.password", () -> "");
     }
 
     // ── Seam 1: Login success ──────────────────────────────────────────────

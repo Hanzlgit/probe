@@ -20,6 +20,11 @@ async function request(path, options = {}) {
     headers
   })
 
+  // 204 No Content — no body to parse
+  if (response.status === 204) {
+    return null
+  }
+
   const data = await response.json()
 
   if (!response.ok) {
@@ -33,6 +38,8 @@ async function request(path, options = {}) {
 }
 
 export const api = {
+  // ── Auth ────────────────────────────────────────────────────────────
+
   login(username, password) {
     return request('/auth/login', {
       method: 'POST',
@@ -42,5 +49,40 @@ export const api = {
 
   me() {
     return request('/auth/me', { method: 'GET' })
+  },
+
+  // ── Probe targets ───────────────────────────────────────────────────
+
+  listTargets(page = 0, size = 20) {
+    return request(`/probe-targets?page=${page}&size=${size}`, { method: 'GET' })
+  },
+
+  getTarget(targetId) {
+    return request(`/probe-targets/${targetId}`, { method: 'GET' })
+  },
+
+  createTarget(data) {
+    return request('/probe-targets', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    })
+  },
+
+  updateTarget(targetId, data) {
+    return request(`/probe-targets/${targetId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    })
+  },
+
+  toggleTarget(targetId, enabled) {
+    return request(`/probe-targets/${targetId}/enable`, {
+      method: 'PATCH',
+      body: JSON.stringify({ enabled })
+    })
+  },
+
+  deleteTarget(targetId) {
+    return request(`/probe-targets/${targetId}`, { method: 'DELETE' })
   }
 }

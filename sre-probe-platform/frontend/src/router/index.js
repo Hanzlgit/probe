@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LoginPage from '../views/LoginPage.vue'
 import DashboardPage from '../views/DashboardPage.vue'
+import ProbeTargetsPage from '../views/ProbeTargetsPage.vue'
 
 const routes = [
   {
@@ -11,9 +12,20 @@ const routes = [
   },
   {
     path: '/',
-    name: 'Dashboard',
     component: DashboardPage,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'Home',
+        component: () => import('../views/HomePage.vue')
+      },
+      {
+        path: 'targets',
+        name: 'ProbeTargets',
+        component: ProbeTargetsPage
+      }
+    ]
   }
 ]
 
