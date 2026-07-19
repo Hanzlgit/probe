@@ -10,3 +10,15 @@ management:
     web:
       exposure:
         include: health
+
+# Default auth configuration — override via environment or Kubernetes Secret in deployment.
+# These are placeholder values; real secrets must never be committed to the repository.
+auth:
+  admin:
+    username: admin
+    # BCrypt hash of the admin password. Generate with: BCryptPasswordEncoder.encode("your-password")
+    password-hash: ""
+  jwt:
+    # HMAC-SHA256 secret key (at least 256 bits / 32 characters). Override in production.
+    secret: ""
+    expiration-minutes: 30
