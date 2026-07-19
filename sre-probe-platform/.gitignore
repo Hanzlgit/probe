@@ -1,0 +1,55 @@
+# === Maven ===
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+pom.xml.versionsBackup
+
+# === Node / Vite ===
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# === Java ===
+*.class
+*.jar
+
+# === IDE ===
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.project
+.classpath
+.settings/
+
+# === Editor ===
+*.swp
+*.swo
+*~
+\#*\#
+
+# === OS ===
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# === Docker ===
+docker-compose.override.yml
+
+# === Environment & Config ===
+.env
+.env.*
+!.env.example
+application-local.yml
+*-local.yml
+
+# === Logs ===
+*.log
+logs/
+
+# === Test & Temp ===
+*.tmp
+*.temp
+smoke-test-screenshot.png
