@@ -35,9 +35,19 @@ auth:
     secret: ""
     expiration-minutes: 30
 
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
 # Probe target security configuration
 target:
   security:
     max-redirects: 5
     allowed-domains: []
+
+# Internal service URLs
+probe-worker:
+  base-url: http://localhost:8082
 
