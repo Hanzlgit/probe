@@ -2,14 +2,23 @@ package com.sre.probe.monitor.service;
 
 import com.sre.probe.monitor.dto.CreateTargetRequest;
 import com.sre.probe.monitor.dto.ProbeTargetResponse;
+import com.sre.probe.monitor.dto.RunProbeResponse;
 import com.sre.probe.monitor.dto.ToggleEnabledRequest;
 import com.sre.probe.monitor.entity.ProbeTarget;
 import com.sre.probe.monitor.exception.TargetNotFoundException;
+import com.sre.probe.monitor.messaging.ProbeMessage;
 import com.sre.probe.monitor.repository.ProbeTargetRepository;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import static com.sre.probe.monitor.config.RabbitMQConfig.EXCHANGE;
+import static com.sre.probe.monitor.config.RabbitMQConfig.ROUTING_KEY;
 
 @Service
 @Transactional
@@ -17,10 +26,13 @@ public class ProbeTargetService {
 
     private final ProbeTargetRepository repository;
     private final UrlValidator urlValidator;
+    private final RabbitTemplate rabbitTemplate;
 
-    public ProbeTargetService(ProbeTargetRepository repository, UrlValidator urlValidator) {
+    public ProbeTargetService(ProbeTargetRepository repository, UrlValidator urlValidator,
+                              RabbitTemplate rabbitTemplate) {
         this.repository = repository;
         this.urlValidator = urlValidator;
+        this.rabbitTemplate = rabbitTemplate;
     }
 
     public ProbeTargetResponse create(CreateTargetRequest request) {
@@ -82,5 +94,28 @@ public class ProbeTargetService {
             throw new TargetNotFoundException(targetId);
         }
         repository.deleteById(targetId);
+    }
+
+    public RunProbeResponse run(String targetId) {
+        ProbeTarget entity = repository.findById(targetId)
+                .orElseThrow(() -> new TargetNotFoundException(targetId));
+
+        String executionId = UUID.randomUUID().toString();
+        Instant now = Instant.now();
+
+        ProbeMessage message = new ProbeMessage(
+                executionId,
+                entity.getTargetId(),
+                entity.getName(),
+                entity.getUrl(),
+                entity.getTimeoutMillis(),
+                entity.getExpectedStatusMin(),
+                entity.getExpectedStatusMax(),
+                now
+        );
+
+        rabbitTemplate.convertAndSend(EXCHANGE, ROUTING_KEY, message);
+
+        return new RunProbeResponse(executionId, targetId, "ACCEPTED");
     }
 }

@@ -2,6 +2,7 @@ package com.sre.probe.monitor.controller;
 
 import com.sre.probe.monitor.dto.CreateTargetRequest;
 import com.sre.probe.monitor.dto.ProbeTargetResponse;
+import com.sre.probe.monitor.dto.RunProbeResponse;
 import com.sre.probe.monitor.dto.ToggleEnabledRequest;
 import com.sre.probe.monitor.service.ProbeTargetService;
 import jakarta.validation.Valid;
@@ -67,5 +68,11 @@ public class ProbeTargetController {
     public ResponseEntity<Void> delete(@PathVariable String targetId) {
         service.delete(targetId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{targetId}/run")
+    public ResponseEntity<RunProbeResponse> run(@PathVariable String targetId) {
+        RunProbeResponse response = service.run(targetId);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
     }
 }

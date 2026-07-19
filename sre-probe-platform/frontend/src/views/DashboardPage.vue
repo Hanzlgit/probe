@@ -29,6 +29,10 @@
               <el-icon><Aim /></el-icon>
               <span>探测目标</span>
             </el-menu-item>
+            <el-menu-item index="/results">
+              <el-icon><List /></el-icon>
+              <span>探测结果</span>
+            </el-menu-item>
           </el-menu>
         </el-aside>
 
@@ -43,7 +47,7 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { HomeFilled, Aim } from '@element-plus/icons-vue'
+import { HomeFilled, Aim, List } from '@element-plus/icons-vue'
 import { api } from '../utils/api'
 
 const router = useRouter()

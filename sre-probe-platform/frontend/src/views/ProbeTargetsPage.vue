@@ -62,8 +62,11 @@
           />
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <el-table-column label="操作" width="260" align="center" fixed="right">
         <template #default="{ row }">
+          <el-button type="success" link size="small" @click="handleRun(row)" :loading="row._running">
+            立即执行
+          </el-button>
           <el-button type="primary" link size="small" @click="openEditDialog(row)">
             编辑
           </el-button>
@@ -296,6 +299,20 @@ async function handleToggle(target, enabled) {
     ElMessage.error(e.data?.error || '操作失败')
   } finally {
     target._toggling = false
+  }
+}
+
+// ── Run now ───────────────────────────────────────────────────────────
+
+async function handleRun(target) {
+  target._running = true
+  try {
+    const result = await api.runTarget(target.targetId)
+    ElMessage.success(`探测已提交，执行ID: ${result.executionId}`)
+  } catch (e) {
+    ElMessage.error(e.data?.error || '执行失败')
+  } finally {
+    target._running = false
   }
 }
 

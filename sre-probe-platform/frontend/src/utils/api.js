@@ -84,5 +84,17 @@ export const api = {
 
   deleteTarget(targetId) {
     return request(`/probe-targets/${targetId}`, { method: 'DELETE' })
+  },
+
+  runTarget(targetId) {
+    return request(`/probe-targets/${targetId}/run`, { method: 'POST' })
+  },
+
+  // ── Results ──────────────────────────────────────────────────────────
+
+  listResults(targetId, page = 0, size = 20) {
+    let path = `/probe-results?page=${page}&size=${size}`
+    if (targetId) path += `&targetId=${targetId}`
+    return request(path, { method: 'GET' })
   }
 }

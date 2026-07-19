@@ -24,6 +24,11 @@ const routes = [
         path: 'targets',
         name: 'ProbeTargets',
         component: ProbeTargetsPage
+      },
+      {
+        path: 'results',
+        name: 'ProbeResults',
+        component: () => import('../views/ProbeResultsPage.vue')
       }
     ]
   }
